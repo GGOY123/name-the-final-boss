@@ -9,20 +9,26 @@ const bossName = "The Velvet Guillotine";
 const MAX_NAME_CHARS = 60;
 const MAX_NAME_WORDS = 3;
 
-const nameChars = [...bossName].length;
-const nameWords = bossName.trim().split(/\s+/).filter(Boolean).length;
+// Fail loudly on a name the gate or the judge brief would refuse, so a
+// bad edit never reaches /output/entry.txt.
+function assertValidBossName(name: string): void {
+  const nameChars = [...name].length;
+  const nameWords = name.trim().split(/\s+/).filter(Boolean).length;
 
-if (bossName.trim().length === 0 || nameChars > MAX_NAME_CHARS) {
-  throw new Error(
-    `boss name must be 1-${MAX_NAME_CHARS} characters and not only whitespace, got ${nameChars}`,
-  );
+  if (name.trim().length === 0 || nameChars > MAX_NAME_CHARS) {
+    throw new Error(
+      `boss name must be 1-${MAX_NAME_CHARS} characters and not only whitespace, got ${nameChars}`,
+    );
+  }
+
+  if (nameWords < 1 || nameWords > MAX_NAME_WORDS) {
+    throw new Error(
+      `boss name must be 1-${MAX_NAME_WORDS} words, got ${nameWords}`,
+    );
+  }
 }
 
-if (nameWords < 1 || nameWords > MAX_NAME_WORDS) {
-  throw new Error(
-    `boss name must be 1-${MAX_NAME_WORDS} words, got ${nameWords}`,
-  );
-}
+assertValidBossName(bossName);
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", bossName, "utf8");
